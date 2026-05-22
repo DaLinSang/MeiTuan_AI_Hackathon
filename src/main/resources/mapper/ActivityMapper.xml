@@ -1,0 +1,62 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.meituan.planner.mapper.ActivityMapper">
+
+    <resultMap id="activityMap" type="com.meituan.planner.model.entity.Activity">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="category" property="category"/>
+        <result column="scene_tags" property="sceneTags"/>
+        <result column="address" property="address"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="duration_minutes" property="durationMinutes"/>
+        <result column="price" property="price"/>
+        <result column="rating" property="rating"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="min_age" property="minAge"/>
+        <result column="max_capacity" property="maxCapacity"/>
+        <result column="opening_time" property="openingTime"/>
+        <result column="closing_time" property="closingTime"/>
+        <result column="description" property="description"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="findBySceneTags" resultMap="activityMap">
+        SELECT * FROM activity WHERE scene_tags LIKE CONCAT('%', #{sceneTags}, '%')
+    </select>
+
+    <select id="findByCategory" resultMap="activityMap">
+        SELECT * FROM activity WHERE category = #{category}
+    </select>
+
+    <select id="findById" resultMap="activityMap">
+        SELECT * FROM activity WHERE id = #{id}
+    </select>
+
+    <select id="findTicketAvailability" resultType="com.meituan.planner.model.entity.ActivityTicket">
+        SELECT id, activity_id, ticket_date, time_slot, total_tickets, sold_tickets, available_tickets
+        FROM activity_ticket
+        WHERE activity_id = #{activityId}
+        AND ticket_date = #{ticketDate}
+        AND time_slot = #{timeSlot}
+    </select>
+
+    <update id="bookTicket">
+        UPDATE activity_ticket
+        SET sold_tickets = sold_tickets + #{count}
+        WHERE activity_id = #{activityId}
+        AND ticket_date = #{ticketDate}
+        AND time_slot = #{timeSlot}
+        AND (total_tickets - sold_tickets) >= #{count}
+    </update>
+
+    <select id="findTicketsByActivityAndDate" resultType="com.meituan.planner.model.entity.ActivityTicket">
+        SELECT id, activity_id, ticket_date, time_slot, total_tickets, sold_tickets, available_tickets
+        FROM activity_ticket
+        WHERE activity_id = #{activityId}
+        AND ticket_date = #{ticketDate}
+    </select>
+
+</mapper>

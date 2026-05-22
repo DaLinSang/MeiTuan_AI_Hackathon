@@ -1,0 +1,91 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.meituan.planner.mapper.PlanMapper">
+
+    <resultMap id="planMap" type="com.meituan.planner.model.entity.Plan">
+        <id column="id" property="id"/>
+        <result column="plan_name" property="planName"/>
+        <result column="scene_type" property="sceneType"/>
+        <result column="user_input" property="userInput"/>
+        <result column="total_duration_minutes" property="totalDurationMinutes"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="total_price" property="totalPrice"/>
+        <result column="status" property="status"/>
+        <result column="share_code" property="shareCode"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+    </resultMap>
+
+    <resultMap id="planItemMap" type="com.meituan.planner.model.entity.PlanItem">
+        <id column="id" property="id"/>
+        <result column="plan_id" property="planId"/>
+        <result column="item_type" property="itemType"/>
+        <result column="ref_id" property="refId"/>
+        <result column="item_name" property="itemName"/>
+        <result column="start_time" property="startTime"/>
+        <result column="end_time" property="endTime"/>
+        <result column="duration_minutes" property="durationMinutes"/>
+        <result column="price" property="price"/>
+        <result column="sort_order" property="sortOrder"/>
+        <result column="status" property="status"/>
+        <result column="notes" property="notes"/>
+    </resultMap>
+
+    <insert id="insertPlan" parameterType="com.meituan.planner.model.entity.Plan" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO plan (plan_name, scene_type, user_input, total_duration_minutes, start_time, end_time, total_price, status, share_code)
+        VALUES (#{planName}, #{sceneType}, #{userInput}, #{totalDurationMinutes}, #{startTime}, #{endTime}, #{totalPrice}, #{status}, #{shareCode})
+    </insert>
+
+    <select id="findById" resultMap="planMap">
+        SELECT * FROM plan WHERE id = #{id}
+    </select>
+
+    <select id="findByShareCode" resultMap="planMap">
+        SELECT * FROM plan WHERE share_code = #{shareCode}
+    </select>
+
+    <update id="updateStatus">
+        UPDATE plan SET status = #{status}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <update id="updateShareCode">
+        UPDATE plan SET share_code = #{shareCode}, updated_at = CURRENT_TIMESTAMP WHERE id = #{id}
+    </update>
+
+    <select id="findRecent" resultMap="planMap">
+        SELECT * FROM plan ORDER BY created_at DESC LIMIT 10
+    </select>
+
+    <insert id="insertPlanItem" parameterType="com.meituan.planner.model.entity.PlanItem" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO plan_item (plan_id, item_type, ref_id, item_name, start_time, end_time, duration_minutes, price, sort_order, status, notes)
+        VALUES (#{planId}, #{itemType}, #{refId}, #{itemName}, #{startTime}, #{endTime}, #{durationMinutes}, #{price}, #{sortOrder}, #{status}, #{notes})
+    </insert>
+
+    <select id="findItemsByPlanId" resultMap="planItemMap">
+        SELECT * FROM plan_item WHERE plan_id = #{planId} ORDER BY sort_order ASC
+    </select>
+
+    <update id="updatePlanItemStatus">
+        UPDATE plan_item SET status = #{status} WHERE id = #{id}
+    </update>
+
+    <delete id="deletePlanItems">
+        DELETE FROM plan_item WHERE plan_id = #{planId}
+    </delete>
+
+    <insert id="insertShare" parameterType="com.meituan.planner.model.entity.PlanShare" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO plan_share (plan_id, share_code, shared_by, shared_to, status, feedback)
+        VALUES (#{planId}, #{shareCode}, #{sharedBy}, #{sharedTo}, #{status}, #{feedback})
+    </insert>
+
+    <select id="findShareByCode" resultType="com.meituan.planner.model.entity.PlanShare">
+        SELECT * FROM plan_share WHERE share_code = #{shareCode}
+    </select>
+
+    <update id="updateShareStatus">
+        UPDATE plan_share SET status = #{status}, feedback = #{feedback} WHERE id = #{id}
+    </update>
+
+</mapper>
