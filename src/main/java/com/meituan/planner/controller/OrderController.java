@@ -20,7 +20,6 @@ public class OrderController {
     @GetMapping("/plan/{planId}")
     public ResponseEntity<List<PlanOrder>> getOrdersByPlan(@PathVariable Long planId) {
         List<PlanOrder> orders = orderMapper.findByPlanId(planId);
-        System.out.println("用于测试github");
         return ResponseEntity.ok(orders);
     }
 
