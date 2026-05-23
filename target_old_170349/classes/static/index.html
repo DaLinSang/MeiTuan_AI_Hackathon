@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>美团智能规划助手 - 短时活动规划与执行 Agent</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+
+<div class="app-container">
+    <header class="app-header">
+        <div class="logo">
+            <svg width="32" height="32" viewBox="0 0 32 32"><circle cx="16" cy="16" r="15" fill="#FFD100" stroke="#FFB800" stroke-width="2"/><text x="16" y="22" text-anchor="middle" font-size="18" font-weight="bold" fill="#221100">M</text></svg>
+            <span class="logo-text">美团智能规划助手</span>
+        </div>
+        <div class="header-subtitle">短时活动规划与执行 Agent</div>
+    </header>
+
+    <main class="main-content">
+        <div class="scene-selector" id="sceneSelector">
+            <h2 class="greeting">周六上午9点，想好下午怎么安排了吗？</h2>
+            <p class="greeting-sub">告诉我你的需求，我帮你一站式搞定玩乐吃喝！</p>
+
+            <div class="scene-cards">
+                <div class="scene-card active" data-scene="FAMILY" onclick="selectScene('FAMILY', this)">
+                    <div class="scene-icon">👨‍👩‍👧</div>
+                    <div class="scene-label">家庭场景</div>
+                    <div class="scene-desc">带老婆孩子出去玩</div>
+                    <div class="scene-badge">孩子5岁 · 老婆减肥中</div>
+                </div>
+                <div class="scene-card" data-scene="FRIENDS" onclick="selectScene('FRIENDS', this)">
+                    <div class="scene-icon">👫👫</div>
+                    <div class="scene-label">朋友场景</div>
+                    <div class="scene-desc">和朋友一起聚会</div>
+                    <div class="scene-badge">4人 · 2男2女</div>
+                </div>
+            </div>
+
+            <div class="quick-prompts" id="quickPrompts">
+                <span class="prompt-label">快速输入：</span>
+                <button class="prompt-btn" data-prompt="家庭" onclick="usePrompt('FAMILY')">🏠 家庭半日休闲</button>
+                <button class="prompt-btn" data-prompt="朋友" onclick="usePrompt('FRIENDS')">🎉 朋友下午出游</button>
+            </div>
+        </div>
+
+        <div class="input-area" id="inputArea">
+            <div class="input-wrapper">
+                <textarea id="userInput" class="user-input" placeholder="告诉我你想怎么安排，例如：&#10;下午2点出发，想带孩子去亲子乐园，然后找个健康餐厅吃饭..." rows="3"></textarea>
+                <div class="input-actions">
+                    <div class="input-params">
+                        <span class="param-tag" id="sceneTag">👨‍👩‍👧 家庭场景</span>
+                        <span class="param-tag">📍 朝阳区</span>
+                        <span class="param-tag">⏰ 4-6小时</span>
+                    </div>
+                    <button class="btn-generate" id="btnGenerate" onclick="generatePlan()">
+                        <svg width="20" height="20" viewBox="0 0 20 20"><path d="M10 2L2 18h16L10 2zm0 3l5.5 11h-11L10 5zm-1 4v4h2v-4H9zm0 5v2h2v-2H9z" fill="currentColor"/></svg>
+                        生成方案
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div class="loading-area" id="loadingArea" style="display:none;">
+            <div class="loading-spinner">
+                <div class="spinner-ring"></div>
+                <div class="spinner-ring spinner-ring-2"></div>
+            </div>
+            <p class="loading-text" id="loadingText">正在智能规划中...</p>
+            <div class="loading-steps">
+                <div class="step active" id="step1">🎯 分析需求约束</div>
+                <div class="step" id="step2">🔍 查询可选活动</div>
+                <div class="step" id="step3">🍽️ 匹配最佳餐厅</div>
+                <div class="step" id="step4">📋 生成执行方案</div>
+            </div>
+        </div>
+
+        <div class="result-area" id="resultArea" style="display:none;">
+            <div class="result-header">
+                <h3 class="result-title" id="resultTitle"></h3>
+                <span class="result-badge" id="resultBadge"></span>
+            </div>
+
+            <div class="plan-summary" id="planSummary">
+                <div class="summary-row">
+                    <div class="summary-item">
+                        <span class="summary-label">⏰ 时间</span>
+                        <span class="summary-value" id="summaryTime"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">💰 预估</span>
+                        <span class="summary-value price" id="summaryPrice"></span>
+                    </div>
+                    <div class="summary-item">
+                        <span class="summary-label">⏱️ 生成耗时</span>
+                        <span class="summary-value" id="summaryGenTime"></span>
+                    </div>
+                </div>
+                <p class="summary-text" id="summaryText"></p>
+            </div>
+
+            <div class="timeline" id="timeline"></div>
+
+            <div class="warnings-area" id="warningsArea" style="display:none;">
+                <div class="warnings-title">⚠️ 提示</div>
+                <ul class="warnings-list" id="warningsList"></ul>
+            </div>
+
+            <div class="action-bar" id="actionBar">
+                <button class="btn-secondary" onclick="regeneratePlan()">
+                    🔄 重新生成
+                </button>
+                <button class="btn-primary" id="btnExecute" onclick="executePlan()">
+                    🚀 一键执行全部预订
+                </button>
+                <button class="btn-outline" id="btnShare" onclick="sharePlan()">
+                    📤 分享给朋友确认
+                </button>
+            </div>
+        </div>
+
+        <div class="execute-result" id="executeResult" style="display:none;"></div>
+
+        <div class="share-modal" id="shareModal" style="display:none;">
+            <div class="modal-overlay" onclick="closeShareModal()"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3>📤 分享计划</h3>
+                    <button class="modal-close" onclick="closeShareModal()">✕</button>
+                </div>
+                <div class="modal-body">
+                    <div class="share-info">
+                        <label>分享给</label>
+                        <input type="text" id="shareTarget" class="share-input" value="小张（老婆/朋友）" placeholder="输入接收人名称">
+                    </div>
+                    <div class="share-info">
+                        <label>你的名字</label>
+                        <input type="text" id="shareByName" class="share-input" value="小明" placeholder="输入你的名字">
+                    </div>
+                    <div class="share-preview" id="sharePreview"></div>
+                    <button class="btn-primary full-width" onclick="confirmShare()">
+                        📤 发送分享
+                    </button>
+                    <div class="share-result" id="shareResult"></div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <footer class="app-footer">
+        <p>美团智能规划助手 Demo · 短时活动规划与执行 Agent · 支持家庭/朋友场景 · 一键全链路执行</p>
+    </footer>
+</div>
+
+<canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+<script src="js/app.js"></script>
+</body>
+</html>

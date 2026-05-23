@@ -18,7 +18,7 @@ import java.util.UUID;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.TimeUnit;
 
-@Service
+// @Service — Feature 分支已下线（不再依赖数据库订单执行）
 public class OrderExecutionService {
 
     private final PlanMapper planMapper;

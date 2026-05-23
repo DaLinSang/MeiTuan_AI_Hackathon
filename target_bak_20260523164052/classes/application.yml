@@ -1,0 +1,55 @@
+server:
+  port: 18080
+
+spring:
+  application:
+    name: meituan-planner
+  autoconfigure:
+    exclude:
+      - org.mybatis.spring.boot.autoconfigure.MybatisAutoConfiguration
+
+# ============================================================
+#  数据库配置 — Feature 分支已注释（不再使用 H2/MyBatis）
+#  所有数据由大模型直接生成
+# ============================================================
+#  datasource:
+#    url: jdbc:h2:mem:meituan_planner;MODE=MySQL;DB_CLOSE_DELAY=-1;DB_CLOSE_ON_EXIT=FALSE
+#    driver-class-name: org.h2.Driver
+#    username: sa
+#    password:
+#  h2:
+#    console:
+#      enabled: true
+#      path: /h2-console
+#  sql:
+#    init:
+#      mode: always
+#      schema-locations: classpath:schema.sql
+#      data-locations: classpath:data.sql
+
+# ============================================================
+#  MyBatis 配置 — Feature 分支已注释
+# ============================================================
+#mybatis:
+#  mapper-locations: classpath:mapper/*.xml
+#  type-aliases-package: com.meituan.planner.model.entity
+#  configuration:
+#    map-underscore-to-camel-case: true
+#    log-impl: org.apache.ibatis.logging.stdout.StdOutImpl
+
+plan:
+  engine:
+    max-duration-minutes: 360
+    min-duration-minutes: 180
+    default-start-time: "14:00"
+    buffer-minutes: 20
+    max-retry: 3
+
+llm:
+  api-key: sk-37500eb8a1b34fe5aba91d43becd81c5
+  base-url: https://dashscope.aliyuncs.com/compatible-mode/v1
+  api-path: /chat/completions
+  model: qwen3-vl-32b-thinking
+  connect-timeout: 10
+  read-timeout: 60
+  max-retry: 2

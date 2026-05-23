@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 import java.time.LocalDate;
 import java.util.List;
 
-@Mapper
+// @Mapper — Feature 分支已下线（不再使用 MyBatis）
 public interface ActivityMapper {
     List<Activity> findBySceneTags(@Param("sceneTags") String sceneTags);
     List<Activity> findByCategory(@Param("category") String category);

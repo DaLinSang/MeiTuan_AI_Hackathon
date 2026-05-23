@@ -8,7 +8,7 @@ import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
 
-@Mapper
+// @Mapper — Feature 分支已下线（不再使用 MyBatis）
 public interface PlanMapper {
     int insertPlan(Plan plan);
     Plan findById(@Param("id") Long id);

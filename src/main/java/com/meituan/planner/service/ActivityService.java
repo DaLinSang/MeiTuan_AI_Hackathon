@@ -11,7 +11,7 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
-@Service
+// @Service — Feature 分支已下线（不再依赖数据库活动查询）
 public class ActivityService {
 
     private final ActivityMapper activityMapper;

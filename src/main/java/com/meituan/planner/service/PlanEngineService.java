@@ -7,6 +7,8 @@ import com.meituan.planner.model.dto.PlanGenerateRequest;
 import com.meituan.planner.model.dto.PlanItemResponse;
 import com.meituan.planner.model.dto.PlanResponse;
 import com.meituan.planner.model.entity.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -18,13 +20,16 @@ import java.time.LocalTime;
 import java.time.format.DateTimeFormatter;
 import java.util.*;
 
-@Service
+// @Service — Feature 分支已下线（不再依赖数据库计划引擎）
 public class PlanEngineService {
+
+    private static final Logger log = LoggerFactory.getLogger(PlanEngineService.class);
 
     private final NlpParserService nlpParserService;
     private final RestaurantService restaurantService;
     private final ActivityService activityService;
     private final PlanMapper planMapper;
+    private final LlmClient llmClient;
 
     @Value("${plan.engine.buffer-minutes:20}")
     private int bufferMinutes;
@@ -33,11 +38,13 @@ public class PlanEngineService {
     private int maxRetry;
 
     public PlanEngineService(NlpParserService nlpParserService, RestaurantService restaurantService,
-                             ActivityService activityService, PlanMapper planMapper) {
+                             ActivityService activityService, PlanMapper planMapper,
+                             LlmClient llmClient) {
         this.nlpParserService = nlpParserService;
         this.restaurantService = restaurantService;
         this.activityService = activityService;
         this.planMapper = planMapper;
+        this.llmClient = llmClient;
     }
 
     @Transactional
@@ -400,6 +407,18 @@ public class PlanEngineService {
     }
 
     private String generatePlanName(String sceneType, int durationMinutes) {
+        try {
+            String scene = "FAMILY".equals(sceneType) ? "亲子" : "好友";
+            String prompt = String.format(
+                    "为%s半日计划生成一个简短有趣的名字（8个字以内），时长%s。只返回名字，不要加引号。",
+                    scene, formatDuration(durationMinutes));
+            String aiName = llmClient.chat("你是一个创意文案助手。", prompt, 0.8, 64);
+            if (aiName != null && !aiName.isBlank()) {
+                return aiName.trim().replaceAll("^[\"']|[\"']$", "");
+            }
+        } catch (Exception e) {
+            log.debug("LLM 生成计划名失败，使用默认名称: {}", e.getMessage());
+        }
         String scene = "FAMILY".equals(sceneType) ? "亲子欢乐" : "好友欢聚";
         return scene + "半日计划（" + formatDuration(durationMinutes) + "）";
     }
@@ -417,9 +436,33 @@ public class PlanEngineService {
     }
 
     private String generateSummary(List<PlanItemResponse> items, String sceneType, String startTime, String endTime) {
+        try {
+            String scene = "FAMILY".equals(sceneType) ? "家庭亲子" : "朋友聚会";
+            StringBuilder itemDesc = new StringBuilder();
+            for (PlanItemResponse item : items) {
+                if ("ACTIVITY".equals(item.getItemType())) {
+                    itemDesc.append(String.format("- %s %s-%s %s\n",
+                            item.getItemName(), item.getStartTime(), item.getEndTime(),
+                            item.getNotes() != null ? "(" + item.getNotes() + ")" : ""));
+                } else if ("RESTAURANT".equals(item.getItemType())) {
+                    itemDesc.append(String.format("- %s %s-%s 就餐\n",
+                            item.getItemName(), item.getStartTime(), item.getEndTime()));
+                }
+            }
+            String prompt = String.format(
+                    "场景: %s\n开始时间: %s\n结束时间: %s\n行程:\n%s\n请用2-3句自然口语生成一个总结，要求亲切、有感染力。只返回总结文本。",
+                    scene, startTime, endTime, itemDesc.toString());
+            String aiSummary = llmClient.chat("你是一个贴心小助手。", prompt, 0.7, 256);
+            if (aiSummary != null && !aiSummary.isBlank()) {
+                return aiSummary.trim();
+            }
+        } catch (Exception e) {
+            log.debug("LLM 生成总结失败，使用默认总结: {}", e.getMessage());
+        }
+
+        // fallback
         StringBuilder sb = new StringBuilder();
         sb.append("搞定了，").append(startTime).append("出发，");
-
         for (PlanItemResponse item : items) {
             if ("ACTIVITY".equals(item.getItemType())) {
                 sb.append("先去").append(item.getItemName()).append("玩").append(formatDuration(item.getDurationMinutes())).append("，");
@@ -427,7 +470,6 @@ public class PlanEngineService {
                 sb.append("然后去").append(item.getItemName()).append("吃饭，");
             }
         }
-
         sb.append("预计").append(endTime).append("结束。");
         if ("FAMILY".equals(sceneType)) {
             sb.append("祝一家人玩得开心！");

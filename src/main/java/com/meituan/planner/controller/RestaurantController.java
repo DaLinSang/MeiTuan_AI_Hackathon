@@ -10,7 +10,7 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-@RestController
+// @RestController — Feature 分支已下线（不再查询数据库餐厅）
 @RequestMapping("/api/restaurant")
 public class RestaurantController {
 

@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.meituan.planner.mapper.OrderMapper">
+
+    <resultMap id="orderMap" type="com.meituan.planner.model.entity.PlanOrder">
+        <id column="id" property="id"/>
+        <result column="plan_id" property="planId"/>
+        <result column="plan_item_id" property="planItemId"/>
+        <result column="order_type" property="orderType"/>
+        <result column="ref_id" property="refId"/>
+        <result column="quantity" property="quantity"/>
+        <result column="total_price" property="totalPrice"/>
+        <result column="status" property="status"/>
+        <result column="confirm_code" property="confirmCode"/>
+        <result column="error_msg" property="errorMsg"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <insert id="insertOrder" parameterType="com.meituan.planner.model.entity.PlanOrder" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO plan_order (plan_id, plan_item_id, order_type, ref_id, quantity, total_price, status, confirm_code, error_msg)
+        VALUES (#{planId}, #{planItemId}, #{orderType}, #{refId}, #{quantity}, #{totalPrice}, #{status}, #{confirmCode}, #{errorMsg})
+    </insert>
+
+    <select id="findById" resultMap="orderMap">
+        SELECT * FROM plan_order WHERE id = #{id}
+    </select>
+
+    <select id="findByPlanId" resultMap="orderMap">
+        SELECT * FROM plan_order WHERE plan_id = #{planId}
+    </select>
+
+    <update id="updateOrderStatus">
+        UPDATE plan_order SET status = #{status}, confirm_code = #{confirmCode}, error_msg = #{errorMsg} WHERE id = #{id}
+    </update>
+
+</mapper>

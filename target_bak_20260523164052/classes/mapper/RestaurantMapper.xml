@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.meituan.planner.mapper.RestaurantMapper">
+
+    <resultMap id="restaurantMap" type="com.meituan.planner.model.entity.Restaurant">
+        <id column="id" property="id"/>
+        <result column="name" property="name"/>
+        <result column="category" property="category"/>
+        <result column="cuisine" property="cuisine"/>
+        <result column="avg_price" property="avgPrice"/>
+        <result column="rating" property="rating"/>
+        <result column="address" property="address"/>
+        <result column="latitude" property="latitude"/>
+        <result column="longitude" property="longitude"/>
+        <result column="tags" property="tags"/>
+        <result column="image_url" property="imageUrl"/>
+        <result column="opening_time" property="openingTime"/>
+        <result column="closing_time" property="closingTime"/>
+        <result column="has_queue" property="hasQueue"/>
+        <result column="queue_wait_minutes" property="queueWaitMinutes"/>
+        <result column="created_at" property="createdAt"/>
+    </resultMap>
+
+    <select id="findByCategory" resultMap="restaurantMap">
+        SELECT * FROM restaurant WHERE category = #{category}
+    </select>
+
+    <select id="findByTags" resultMap="restaurantMap">
+        SELECT * FROM restaurant WHERE tags LIKE CONCAT('%', #{tags}, '%')
+    </select>
+
+    <select id="findNearby" resultMap="restaurantMap">
+        SELECT * FROM restaurant
+        WHERE latitude BETWEEN #{latitude} - 0.05 AND #{latitude} + 0.05
+        AND longitude BETWEEN #{longitude} - 0.08 AND #{longitude} + 0.08
+    </select>
+
+    <select id="findById" resultMap="restaurantMap">
+        SELECT * FROM restaurant WHERE id = #{id}
+    </select>
+
+    <select id="findSeatAvailability" resultType="com.meituan.planner.model.entity.RestaurantSeat">
+        SELECT id, restaurant_id, seat_date, time_slot, total_seats, booked_seats, available_seats
+        FROM restaurant_seat
+        WHERE restaurant_id = #{restaurantId}
+        AND seat_date = #{seatDate}
+        AND time_slot = #{timeSlot}
+    </select>
+
+    <update id="bookSeat">
+        UPDATE restaurant_seat
+        SET booked_seats = booked_seats + #{count}
+        WHERE restaurant_id = #{restaurantId}
+        AND seat_date = #{seatDate}
+        AND time_slot = #{timeSlot}
+        AND (total_seats - booked_seats) >= #{count}
+    </update>
+
+    <select id="findSeatsByRestaurantAndDate" resultType="com.meituan.planner.model.entity.RestaurantSeat">
+        SELECT id, restaurant_id, seat_date, time_slot, total_seats, booked_seats, available_seats
+        FROM restaurant_seat
+        WHERE restaurant_id = #{restaurantId}
+        AND seat_date = #{seatDate}
+    </select>
+
+</mapper>
